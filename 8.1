@@ -1,0 +1,46 @@
+my-react-app/
+├── Dockerfile
+├── .dockerignore
+└── (React project files like package.json, src/, public/, etc.)
+# ---- Stage 1: Build React App ----
+FROM node:18 AS build
+
+# Set working directory
+WORKDIR /app
+
+# Copy package files first for better caching
+COPY package*.json ./
+
+# Install dependencies
+RUN npm install
+
+# Copy the rest of the source code
+COPY . .
+
+# Build the production-ready React app
+RUN npm run build
+
+
+# ---- Stage 2: Serve with Nginx ----
+FROM nginx:alpine
+
+# Copy built static files from Stage 1
+COPY --from=build /app/build /usr/share/nginx/html
+
+# Expose port 80
+EXPOSE 80
+
+# Start Nginx
+CMD ["nginx", "-g", "daemon off;"]
+node_modules
+build
+Dockerfile
+.dockerignore
+.git
+.gitignore
+README.md
+# 1. Build the Docker image
+docker build -t react-multistage-app .
+
+# 2. Run the container
+docker run -d -p 80:80 react-multistage-app
